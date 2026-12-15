@@ -67,6 +67,21 @@ Unknown: the ESPHome version in the builder. Ask the user if you need it.
 - V2 of the board exists (higher TX power, extra 2.4 GHz U.FL). The user has V1.0, so
   V2 docs may not apply.
 
+> **Correction (2026-12-14):** Heltec's text source,
+> `HelTecAutomation/ESP_HaLow` -> `variants/HT-HC33/pins_arduino.h`, matches every
+> camera and HaLow pin below except two: the camera has **PWDN on GPIO20 and no reset
+> pin** (`RESET_GPIO_NUM -1`). The diagram's "ResetB 41" and "no PWDN" were wrong or
+> misread. The camera build gets `power_down_pin: GPIO20`. That file is for the current
+> board; the user has V1.0, so V1.0-specific differences remain unchecked.
+>
+> **Verified:** with `power_down_pin: GPIO20` and no reset pin, the camera initialises on
+> ESPHome 2026.11.3 (previously `ESP_ERR_NOT_SUPPORTED`, which the driver also returns when
+> no sensor answers on I2C) and streams about 2 fps at 640x480 over Wi-Fi.
+>
+> **Serial logging:** ESPHome's default logger for this board is `USB_SERIAL_JTAG`.
+> Setting `hardware_uart: UART0` did not make app logs appear on the CP210x COM port
+> (only the ROM boot banner does), cause not yet found. Use the network log.
+
 ### Pin map (transcribed from Heltec's "HT-HC33 Pin Layout" diagram, J1 left, J2 right)
 
 Camera (parallel DVP):
@@ -118,6 +133,13 @@ Unverified, do not assume:
 - **BCF file:** the default BCF is for a different module. The correct one for the
   HT-HC01 should come from Heltec's HaLow framework or Morse's firmware repo. A wrong BCF
   can mean wrong RF calibration/power. Find the right one before transmitting for long.
+  **Lead (from a web read of Heltec's repo; the files themselves not checked):**
+  `HelTecAutomation/ESP_HaLow/boards.txt` sets `HT-HC33.build.bcf_lib=bcf_mf08551` and
+  `HT-HC33-V2.build.bcf_lib=bcf_HC01_V2_L`. The pinned SDK (`96d9bf4`) ships no
+  `bcf_mf08551` (it has `mf28551`, `mf08651_us/jp`, `mf16858`, and others). Heltec
+  also uses morselib 1.15.x, so a Heltec BCF may not match this SDK's firmware 1.17.6 (the
+  firmware and BCF must come from the same SDK version, see CLAUDE.md). Which entry matches
+  the user's "HT-HC33 V1.0" silkscreen is not confirmed.
 - That the HC33 works with this component at all (author tested only XIAO ESP32-S3 +
   Seeed Wio-WM6180, and has not re-tested the fork on hardware).
 - That the HaLow radio can join OpenMANET (see below).

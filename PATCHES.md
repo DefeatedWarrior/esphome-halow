@@ -393,4 +393,4 @@ crypto_mbedtls_mm.c:1651: implicit declaration of function 'mbedtls_ecp_muladd'
 
 **Fix.** `add_idf_sdkconfig_option("CONFIG_MBEDTLS_ECP_C", True)` next to the existing CMAC/NIST_KW options. Explicit options should override ESPHome's default.
 
-**Verified:** nothing yet. Needs a rebuild of `hc33-halow-test` in the ESPHome app on this branch. Not verified: that the build then links (other mbedTLS options may be missing), flash size growth, or any runtime behaviour on the HC33.
+**Verified (2026-12-14):** `hc33-halow-test` (halow only, no camera, `esp32-s3-devkitc-1`, 16 MB flash, octal PSRAM) compiles and links in the Home Assistant ESPHome app on ESPHome 2026.11.3 / ESP-IDF 5.5.6. Image 1,093,356 bytes (13.5% of flash, 25.8% RAM). Not verified: any runtime behaviour on the HC33 (boot, MM6108 firmware load, SAE join), the HC33 pin map, the BCF choice (default `bcf_mf16858.mbin` is for the Seeed module), the combined camera + HaLow build, or the older ESPHome 2026.9.1.

@@ -374,3 +374,23 @@ No change to the component's behaviour.
 The firmware is unchanged (host-side only). Not verified: an actual log session from Home Assistant, which also needs HA to have a route to the HaLow network.
 
 **Proper fix belongs in ESPHome:** `CORE.address` could fall back to the storage sidecar's `address`, or to any network component's `use_address`. Then both hooks could go.
+
+---
+
+# Part 6: Heltec HT-HC33 port
+
+## 22. `crypto_mbedtls_mm.c` fails to compile on ESPHome 2026.11.3
+
+**Problem.** Building any config with `halow:` stopped in the Morse SDK shim:
+
+```
+crypto_mbedtls_mm.c:1125: implicit declaration of function 'mbedtls_pk_ec'
+crypto_mbedtls_mm.c:1154: initialization of 'mbedtls_ecp_keypair *' from 'int'
+crypto_mbedtls_mm.c:1651: implicit declaration of function 'mbedtls_ecp_muladd'
+```
+
+**Cause (from the builder's own files, ESPHome 2026.11.3, ESP-IDF 5.5.6, mbedTLS 3.6.7, MM-IoT-SDK `96d9bf4`).** The generated sdkconfig had `CONFIG_MBEDTLS_ECP_C=n`. ESPHome sets it with `set_idf_sdkconfig_default("CONFIG_MBEDTLS_ECP_C", False)` (`esphome/components/esp32/__init__.py:2810`). Both functions exist in the mbedTLS 3.6.7 headers (`pk.h:1067`, `ecp.h:1051`); the `pk.h` comment says `mbedtls_pk_ec()` is provided when ECP_C is defined. The SDK pin and IDF version were ruled out. The surrounding `#if` guard on those two declarations was not directly inspected.
+
+**Fix.** `add_idf_sdkconfig_option("CONFIG_MBEDTLS_ECP_C", True)` next to the existing CMAC/NIST_KW options. Explicit options should override ESPHome's default.
+
+**Verified:** nothing yet. Needs a rebuild of `hc33-halow-test` in the ESPHome app on this branch. Not verified: that the build then links (other mbedTLS options may be missing), flash size growth, or any runtime behaviour on the HC33.

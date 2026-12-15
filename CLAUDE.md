@@ -47,3 +47,20 @@ Follow the checklist in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#verification-c
 - `use_address` (host-side only) tells the CLI/Device Builder where the device is; `_install_address_hook()` makes ESPHome's `CORE.address` read it, since ESPHome only looks at wifi/ethernet/openthread. Needed whenever mDNS can't reach the device (separate HaLow subnet). `_disable_validated_config_cache()` stops ESPHome caching halow configs, because a cached `logs`/`upload` run never loads the component and the hook wouldn't run. Always test `esphome logs --device OTA` twice.
 - Power save is disabled (BUSY pin unreliable in this firmware). Sub-bands off by default (8 MHz).
 - The RF front end (TX amplifier) runs from the 5 V/USB rail and powers up at `mmwlan_sta_enable()`.
+
+## HC33 work (Heltec HT-HC33)
+
+Current task: port this component to the Heltec HT-HC33 and fix the
+`crypto_mbedtls_mm.c` compile error (`mbedtls_pk_ec`, `mbedtls_ecp_muladd` undeclared).
+Full context, pin map, what has been tried and the test plan are in:
+
+@docs/HC33_PORT.md
+
+Rules for this task:
+- Do not guess GPIO numbers, BCF filenames or sdkconfig option names. Look them up in the
+  repo, the SDK, or ask me.
+- Record every change in `PATCHES.md` with the reason and how it was verified.
+- Keep the camera config (`hc33-cam.yaml`) and HaLow test config
+  (`hc33-halow-test.yaml`) separate until both work.
+- I build in the Home Assistant ESPHome builder, so give diagnostics as commands I can
+  run in that container, and say whether you could verify something locally or not.

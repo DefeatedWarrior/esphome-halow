@@ -608,6 +608,10 @@ async def to_code(config):
     # Kconfig: crypto used by the Morse supplicant
     add_idf_sdkconfig_option("CONFIG_MBEDTLS_NIST_KW_C", True)
     add_idf_sdkconfig_option("CONFIG_MBEDTLS_CMAC_C", True)  # OMAC1 for WPA3/PMF; ESPHome disables it by default
+    # Elliptic-curve arithmetic for SAE/OWE. ESPHome 2026.11 sets this to False by
+    # default; without it mbedtls_pk_ec() and mbedtls_ecp_muladd() are not declared
+    # and the SDK's crypto_mbedtls_mm.c fails to compile.
+    add_idf_sdkconfig_option("CONFIG_MBEDTLS_ECP_C", True)
 
     # Kconfig: LWIP settings for mmipal
     add_idf_sdkconfig_option("CONFIG_LWIP_NETIF_STATUS_CALLBACK", True)
